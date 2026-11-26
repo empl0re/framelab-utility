@@ -224,11 +224,7 @@ function Start-WinUtilUserInterface {
         if ($_.KeyboardDevice.Modifiers -eq "Alt") {
             $keyEventArgs = $_
             switch ($_.SystemKey) {
-                "I" { Invoke-WPFButton "WPFTab1BT"; $keyEventArgs.Handled = $true } # Navigate to Install tab and suppress Windows Warning Sound
                 "T" { Invoke-WPFButton "WPFTab2BT"; $keyEventArgs.Handled = $true } # Navigate to Tweaks tab
-                "C" { Invoke-WPFButton "WPFTab3BT"; $keyEventArgs.Handled = $true } # Navigate to Config tab
-                "U" { Invoke-WPFButton "WPFTab4BT"; $keyEventArgs.Handled = $true } # Navigate to Updates tab
-                "W" { Invoke-WPFButton "WPFTab5BT"; $keyEventArgs.Handled = $true } # Navigate to Win11ISO tab
             }
         }
         # Handle Ctrl key combinations for specific actions
@@ -313,11 +309,8 @@ function Start-WinUtilUserInterface {
             Invoke-WPFTab "WPFTab2BT" -Yield  # Switch to Tweaks tab instead
         }
         else {
-            # Online - ensure install tab is enabled
-            $sync.WPFTab1BT.IsEnabled = $true
-            $sync.WPFTab1BT.Opacity = 1.0
-            $sync.WPFTab1BT.ToolTip = $null
-            Invoke-WPFTab "WPFTab1BT" -Yield  # Default to install tab
+            # FrameLab only exposes the Tweaks tab, so it is always the default
+            Invoke-WPFTab "WPFTab2BT" -Yield
         }
 
         $sync["Form"].Focus()
@@ -562,7 +555,7 @@ Version  : <a href="https://github.com/ChrisTitusTech/winutil/releases/tag/$($sy
     if (-not $PARAM_OFFLINE) {
         $sync.BuildingBeforeShow = $true
         try {
-            Measure-WinUtilStep -Scope "UI" -Name "build default tab before show" -ScriptBlock { Invoke-WPFTab "WPFTab1BT" }
+            Measure-WinUtilStep -Scope "UI" -Name "build default tab before show" -ScriptBlock { Invoke-WPFTab "WPFTab2BT" }
         } finally {
             $sync.BuildingBeforeShow = $false
         }
