@@ -386,14 +386,18 @@ function Start-WinUtilUserInterface {
         $sync["Form"].MaxHeight = [Double]::PositiveInfinity
     })
 
-    Measure-WinUtilStep -Scope "UI" -Name "build nav logo" -ScriptBlock {
-        $NavLogoPanel = $sync["Form"].FindName("NavLogoPanel")
-        $NavLogoPanel.Children.Add((Invoke-WinUtilAssets -Type "logo" -Size 25)) | Out-Null
-    }
-
     $sync["Form"].Add_Activated({
         Set-WinUtilTaskbaritem -overlay "logo"
     })
+
+    Initialize-FrameLabEffects
+
+    # Discord tab: opens the FrameLab invite in the default browser
+    if ($sync["FrameLabDiscordBT"]) {
+        $sync["FrameLabDiscordBT"].Add_Click({
+            try { Start-Process "https://discord.gg/4du8RP8Z5c" } catch { Write-Warning "Could not open the Discord link: $($_.Exception.Message)" }
+        })
+    }
 
     $sync["ThemeButton"].Add_Click({
         Invoke-WPFPopup -PopupActionTable @{ "Settings" = "Hide"; "Theme" = "Toggle"; "FontScaling" = "Hide" }
@@ -440,6 +444,7 @@ function Start-WinUtilUserInterface {
         Invoke-WPFPopup -Action "Hide" -Popups @("Settings")
 
         $authorInfo = @"
+FrameLab : A gaming-focused fork of WinUtil (MIT License)
 Author   : <a href="https://github.com/ChrisTitusTech">@ChrisTitusTech</a>
 UI       : <a href="https://github.com/MyDrift-user">@MyDrift-user</a>, <a href="https://github.com/Marterich">@Marterich</a>
 Runspace : <a href="https://github.com/DeveloperDurp">@DeveloperDurp</a>, <a href="https://github.com/Marterich">@Marterich</a>

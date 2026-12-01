@@ -159,6 +159,10 @@ function Invoke-WPFUIElements {
             $label.UseLayoutRounding = $true
             $stackPanelContainer.Children.Add($label) | Out-Null
             $sync[$category] = $label
+            if ($category -like "*CAUTION*") {
+                # Caution section: amber heading
+                $label.Foreground = [Windows.Media.SolidColorBrush]::new([Windows.Media.Color]::FromRgb(255, 176, 32))
+            }
 
             # Sort entries by type (checkboxes first, then buttons, then comboboxes, notes last) and then alphabetically by Content
             $entries = $organizedData[$panelKey][$category] | Sort-Object @{Expression = {
@@ -390,7 +394,11 @@ function Invoke-WPFUIElements {
                             $textBlock = New-Object Windows.Controls.TextBlock
                             $textBlock.Name = $comboBox.Name + "Link"
                             $textBlock.Text = "(?)"
-                            $textBlock.ToolTip = $entryInfo.Link
+                            $textBlock.ToolTip = New-FrameLabHelpTip -Description $entryInfo.Description -Link $entryInfo.Link
+                            [System.Windows.Controls.ToolTipService]::SetShowDuration($textBlock, 30000)
+                            [System.Windows.Controls.ToolTipService]::SetInitialShowDelay($textBlock, 150)
+                            if (-not $sync["FrameLabHelpLinks"]) { $sync["FrameLabHelpLinks"] = @{} }
+                            $sync["FrameLabHelpLinks"][$textBlock.Name] = $entryInfo.Link
                             $textBlock.Style = $HoverTextBlockStyle
                             $textBlock.UseLayoutRounding = $true
                             $textBlock.VerticalAlignment = "Center"
@@ -399,7 +407,7 @@ function Invoke-WPFUIElements {
 
                             $textBlock.Add_MouseUp({
                                 [System.Object]$Sender = $args[0]
-                                Start-Process $Sender.ToolTip -ErrorAction Stop
+                                Start-Process $sync["FrameLabHelpLinks"][$Sender.Name] -ErrorAction Stop
                             })
 
                             $horizontalStackPanel.Children.Add($textBlock) | Out-Null
@@ -501,6 +509,7 @@ function Invoke-WPFUIElements {
                         [System.Windows.Automation.AutomationProperties]::SetName($horizontalStackPanel, $entryInfo.Content)
 
                         $checkBox = New-Object Windows.Controls.CheckBox
+                        if ($category -like "*CAUTION*") { try { $checkBox.BorderBrush = [Windows.Media.SolidColorBrush]::new([Windows.Media.Color]::FromRgb(255, 176, 32)) } catch {} }
                         $checkBox.Name = $entryInfo.Name
                         $checkBox.Content = $entryInfo.Content
                         $checkBox.SetResourceReference([Windows.Controls.Control]::FontSizeProperty, "FontSize")
@@ -517,7 +526,11 @@ function Invoke-WPFUIElements {
                             $textBlock = New-Object Windows.Controls.TextBlock
                             $textBlock.Name = $checkBox.Name + "Link"
                             $textBlock.Text = "(?)"
-                            $textBlock.ToolTip = $entryInfo.Link
+                            $textBlock.ToolTip = New-FrameLabHelpTip -Description $entryInfo.Description -Link $entryInfo.Link
+                            [System.Windows.Controls.ToolTipService]::SetShowDuration($textBlock, 30000)
+                            [System.Windows.Controls.ToolTipService]::SetInitialShowDelay($textBlock, 150)
+                            if (-not $sync["FrameLabHelpLinks"]) { $sync["FrameLabHelpLinks"] = @{} }
+                            $sync["FrameLabHelpLinks"][$textBlock.Name] = $entryInfo.Link
                             $textBlock.Style = $HoverTextBlockStyle
                             $textBlock.UseLayoutRounding = $true
 
@@ -527,7 +540,7 @@ function Invoke-WPFUIElements {
 
                             $textBlock.Add_MouseUp({
                                 [System.Object]$Sender = $args[0]
-                                Start-Process $Sender.ToolTip -ErrorAction Stop
+                                Start-Process $sync["FrameLabHelpLinks"][$Sender.Name] -ErrorAction Stop
                             })
 
                             $updateLinkMargin = {

@@ -24,6 +24,10 @@ function Invoke-WPFSelectedCheckboxesUpdate ($type, $checkboxName) {
         }
     }
 
+    if ($listName -eq "selectedTweaks" -and $sync.FrameLabSelectedCount) {
+        $sync.FrameLabSelectedCount.Text = "$($sync.selectedTweaks.Count) selected"
+    }
+
     if ($listName -eq "selectedApps" -and $selectionChanged) {
         $sync.WPFselectedAppsButton.Content = "Selected Apps: $($sync.selectedApps.Count)"
         $sync.selectedAppsstackPanel.Children.Clear()
